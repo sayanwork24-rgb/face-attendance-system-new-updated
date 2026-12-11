@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-box registration-box">
+
+        <h1>Face Attendance System</h1>
+        <h2>Register New Student</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="error-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="registration-form">
+
+            <div class="registration-grid">
+
+                <div class="form-group">
+                    <label>Student ID</label>
+                    <input type="text" name="student_id" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input type="text" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" name="department" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" name="course" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Year</label>
+                    <input type="text" name="year" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Section</label>
+                    <input type="text" name="section" required>
+                </div>
+
+            </div>
+
+            <div class="camera-panel">
+
+                <h3>Student Face Capture</h3>
+
+                <p style="color:#64748b; margin:8px 0 16px;">
+                    Capture a live face or upload an existing image.
+                </p>
+
+                <div class="camera-preview" id="camera-preview">
+                    <video id="camera-video"
+                           autoplay
+                           playsinline
+                           muted
+                           style="display:none;"></video>
+
+                    <img id="captured-image"
+                         alt="Captured face preview"
+                         style="display:none;">
+
+                    <span id="camera-placeholder">
+                        Camera preview will appear here
+                    </span>
+                </div>
+
+                <canvas id="capture-canvas" hidden></canvas>
+
+                <div class="camera-controls">
+
+                    <button type="button" id="start-camera">
+                        Start Camera
+                    </button>
+
+                    <button type="button"
+                            id="capture-face"
+                            disabled>
+                        Capture Face
+                    </button>
+
+                    <button type="button"
+                            id="stop-camera">
+                        Stop Camera
+                    </button>
+
+                </div>
+
+                <div class="form-group" style="margin-top:22px;">
+
+                    <label>Or Upload Student Face Image</label>
+
+                    <input type="file"
+                           id="face-image"
+                           name="face_image"
+                           accept="image/*"
+                           required>
+
+                </div>
+
+                <p id="capture-status"
+                   style="color:#64748b; font-size:14px;">
+                    Please capture a face or select an image.
+                </p>
+
+            </div>
+
+            <button type="submit" style="width:100%; margin-top:24px;">
+                Register Student
+            </button>
+
+        </form>
+
+        <p style="text-align:center; margin-top:22px;">
+            <a href="{{ url_for('student.students') }}">
+                View Registered Students
+            </a>
+        </p>
+
+        <p style="text-align:center; margin-top:12px;">
+            <a href="{{ url_for('dashboard.dashboard') }}">
+                Back to Dashboard
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+const video = document.getElementById("camera-video");
+const canvas = document.getElementById("capture-canvas");
+const imagePreview = document.getElementById("captured-image");
+const placeholder = document.getElementById("camera-placeholder");
+
+const startButton = document.getElementById("start-camera");
+const captureButton = document.getElementById("capture-face");
+const stopButton = document.getElementById("stop-camera");
+
+const imageInput = document.getElementById("face-image");
+const statusText = document.getElementById("capture-status");
+
+let cameraStream = null;
+
+
+// Start webcam
+startButton.addEventListener("click", async () => {
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: "user"
+            },
+            audio: false
+        });
+
+        video.srcObject = cameraStream;
+
+        video.style.display = "block";
+        imagePreview.style.display = "none";
+        placeholder.style.display = "none";
+
+        captureButton.disabled = false;
+
+        statusText.textContent = "Camera is running. Position your face and capture.";
+
+    } catch (error) {
+
+        statusText.textContent =
+            "Unable to access webcam. Please allow camera permission.";
+
+        console.error(error);
+    }
+});
+
+
+// Capture face
+captureButton.addEventListener("click", () => {
+
+    if (!cameraStream || video.videoWidth === 0) {
+        statusText.textContent = "Camera is not ready.";
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob((blob) => {
+
+        if (!blob) {
+            statusText.textContent = "Unable to capture image.";
+            return;
+        }
+
+        const capturedFile = new File(
+            [blob],
+            "student_face.jpg",
+            { type: "image/jpeg" }
+        );
+
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(capturedFile);
+
+        imageInput.files = dataTransfer.files;
+
+        imagePreview.src = URL.createObjectURL(blob);
+        imagePreview.style.display = "block";
+
+        video.style.display = "none";
+
+        stopWebcam();
+
+        statusText.textContent = "Face captured successfully!";
+
+    }, "image/jpeg", 0.95);
+});
+
+
+// Stop webcam
+function stopWebcam() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream = null;
+    }
+
+    video.srcObject = null;
+    captureButton.disabled = true;
+}
+
+stopButton.addEventListener("click", () => {
+
+    stopWebcam();
+
+    video.style.display = "none";
+    placeholder.style.display = "block";
+
+    statusText.textContent = "Camera stopped.";
+});
+
+
+// When user selects an image
+imageInput.addEventListener("change", () => {
+
+    if (imageInput.files.length > 0) {
+
+        stopWebcam();
+
+        const file = imageInput.files[0];
+
+        imagePreview.src = URL.createObjectURL(file);
+        imagePreview.style.display = "block";
+
+        video.style.display = "none";
+        placeholder.style.display = "none";
+
+        statusText.textContent = "Image selected successfully.";
+    }
+});
+
+
+// Validate before registration
+document.getElementById("registration-form").addEventListener("submit", (event) => {
+
+    if (imageInput.files.length === 0) {
+
+        event.preventDefault();
+
+        statusText.textContent =
+            "Please capture a face or upload an image.";
+    }
+
+});
+
+
+// Stop webcam if user leaves the page
+window.addEventListener("beforeunload", stopWebcam);
+
+</script>
+
+</body>
+</html>

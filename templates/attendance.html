@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div style="padding:30px;">
+
+        <h1>Attendance History</h1>
+
+        <h3 style="margin:20px 0;">
+            Date: {{ attendance_date }}
+        </h3>
+
+        <table border="1"
+               cellpadding="10"
+               cellspacing="0"
+               width="100%">
+
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Course</th>
+                    <th>Year</th>
+                    <th>Section</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in attendance_records %}
+
+                <tr>
+                    <td>{{ record.student_id }}</td>
+                    <td>{{ record.name }}</td>
+                    <td>{{ record.department }}</td>
+                    <td>{{ record.course }}</td>
+                    <td>{{ record.year }}</td>
+                    <td>{{ record.section }}</td>
+                    <td>{{ record.date }}</td>
+                    <td>{{ record.time }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">
+                        No attendance records found for today.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <p style="margin-top:20px;">
+            <a href="{{ url_for('dashboard.dashboard') }}">
+                Back to Dashboard
+            </a>
+        </p>
+
+    </div>
+
+</body>
+</html>

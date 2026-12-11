@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Attendance Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <h2>Smart Attendance</h2>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/students">Students</a>
+            <a href="/students/register">Register Student</a>
+            <a href="/attendance">Attendance Records</a>
+            <a href="/logout">Logout</a>
+        </nav>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Face Attendance Dashboard</h1>
+                <p>Real-time AI Attendance System</p>
+            </div>
+        </header>
+
+
+        <section class="camera-panel card">
+
+            <h2>Live Camera</h2>
+
+            <div class="camera-preview">
+
+                <img
+                    id="camera-feed"
+                    src=""
+                    alt="Camera Preview"
+                    style="display:none;"
+                >
+
+                <div id="camera-placeholder">
+                    <p>Camera is currently stopped.</p>
+                </div>
+
+            </div>
+
+
+            <div class="camera-controls">
+
+                <button
+                    id="start-camera"
+                    class="btn btn-primary">
+                    Start Camera
+                </button>
+
+                <button
+                    id="stop-camera"
+                    class="btn btn-danger"
+                    disabled>
+                    Stop Camera
+                </button>
+
+            </div>
+
+
+            <div class="camera-information">
+
+                <p>
+                    <strong>Camera Status:</strong>
+                    <span id="camera-status">Stopped</span>
+                </p>
+
+                <p>
+                    <strong>Recognition Result:</strong>
+                    <span id="attendance-result">
+                        Waiting for camera...
+                    </span>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="card">
+
+            <h2>Quick Actions</h2>
+
+            <div class="camera-controls">
+
+                <a href="/students/register" class="btn btn-primary">
+                    Register New Student
+                </a>
+
+                <a href="/students" class="btn btn-primary">
+                    View Students
+                </a>
+
+                <a href="/attendance" class="btn btn-primary">
+                    View Attendance
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+</body>
+</html>
