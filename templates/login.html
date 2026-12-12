@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,65 +5,698 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Login | Face Attendance System</title>
+    <title>Admin Login | Smart Attendance</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ==============================
+           LOGIN PAGE
+        ============================== */
+
+        .login-page {
+            min-height: 100vh;
+            background: #f5f7fb;
+            font-family: "Inter", sans-serif;
+        }
+
+        .login-screen {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+        }
+
+        /* LEFT PANEL */
+
+        .login-visual {
+            min-height: 100vh;
+            padding: 38px 55px 25px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            color: white;
+            background: linear-gradient(145deg, #111827, #20265c 55%, #4338ca);
+        }
+
+        .login-visual::before,
+        .login-visual::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .login-visual::before {
+            width: 450px;
+            height: 450px;
+            right: -180px;
+            top: 15%;
+        }
+
+        .login-visual::after {
+            width: 600px;
+            height: 600px;
+            right: -250px;
+            top: 8%;
+        }
+
+        .login-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-brand-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #4f46e5;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .login-brand strong,
+        .login-brand small {
+            display: block;
+        }
+
+        .login-brand strong {
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .login-brand small {
+            margin-top: 4px;
+            color: #a5b4fc;
+            font-size: 8px;
+            letter-spacing: 1px;
+        }
+
+        .login-visual-content {
+            max-width: 480px;
+            margin: auto 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .visual-label {
+            color: #a5b4fc;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+        }
+
+        .login-visual-content h1 {
+            margin-top: 18px;
+            font-size: clamp(35px, 4vw, 55px);
+            line-height: 1.16;
+            letter-spacing: -2px;
+        }
+
+        .login-visual-content h1 span {
+            color: #a5b4fc;
+        }
+
+        .login-visual-content>p {
+            max-width: 390px;
+            margin-top: 18px;
+            color: #cbd5e1;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        /* FACE SCANNING VISUAL */
+
+        .face-visual {
+            width: 205px;
+            height: 165px;
+            margin: 28px 0 18px;
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .face-circle {
+            width: 115px;
+            height: 115px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(165, 180, 252, .5);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .07);
+        }
+
+        .face-outline {
+            width: 70px;
+            height: 82px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #a5b4fc;
+            border-radius: 42% 42% 48% 48%;
+            color: #c7d2fe;
+            font-size: 45px;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            position: absolute;
+            top: 30%;
+            background: #818cf8;
+            box-shadow: 0 0 15px #818cf8;
+            animation: scan 2.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes scan {
+            from {
+                top: 15%;
+            }
+
+            to {
+                top: 85%;
+            }
+        }
+
+        .scan-corner {
+            width: 22px;
+            height: 22px;
+            position: absolute;
+            border-color: #a5b4fc;
+            border-style: solid;
+        }
+
+        .corner-one {
+            top: 12px;
+            left: 25px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .corner-two {
+            top: 12px;
+            right: 25px;
+            border-width: 2px 2px 0 0;
+        }
+
+        .corner-three {
+            bottom: 12px;
+            left: 25px;
+            border-width: 0 0 2px 2px;
+        }
+
+        .corner-four {
+            bottom: 12px;
+            right: 25px;
+            border-width: 0 2px 2px 0;
+        }
+
+        /* FEATURES */
+
+        .visual-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .visual-features div {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #e2e8f0;
+            font-size: 9px;
+        }
+
+        .feature-check {
+            width: 17px;
+            height: 17px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, .18);
+            color: #86efac;
+        }
+
+        .login-visual-footer {
+            position: relative;
+            z-index: 2;
+            color: #94a3b8;
+            font-size: 9px;
+        }
+
+        /* RIGHT LOGIN PANEL */
+
+        .login-form-section {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 45px;
+            background: #ffffff;
+        }
+
+        .login-form-wrapper {
+            width: 100%;
+            max-width: 390px;
+        }
+
+        .mobile-login-brand {
+            display: none;
+        }
+
+        .login-heading {
+            margin-bottom: 32px;
+        }
+
+        .login-welcome {
+            color: #4f46e5;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+        }
+
+        .login-heading h2 {
+            margin-top: 12px;
+            color: #172033;
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .login-heading p {
+            margin-top: 9px;
+            color: #718096;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* ERROR MESSAGE */
+
+        .login-alert {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            padding: 11px 13px;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 11px;
+        }
+
+        .alert-icon {
+            width: 20px;
+            height: 20px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #fecaca;
+            font-weight: 800;
+        }
+
+        /* INPUTS */
+
+        .login-field {
+            margin-bottom: 21px;
+        }
+
+        .login-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #334155;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .login-input-wrapper {
+            height: 49px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            background: #fbfcff;
+            transition: .2s;
+        }
+
+        .login-input-wrapper:focus-within {
+            border-color: #4f46e5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+        }
+
+        .input-icon {
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        .login-input-wrapper input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #172033;
+            font-size: 11px;
+        }
+
+        .login-input-wrapper input::placeholder {
+            color: #a0aaba;
+        }
+
+        /* BUTTON */
+
+        .login-submit {
+            width: 100%;
+            height: 49px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 9px;
+            background: #4f46e5;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .login-submit:hover {
+            background: #4338ca;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, .2);
+            transform: translateY(-1px);
+        }
+
+        .login-submit span {
+            font-size: 17px;
+        }
+
+        /* FOOTER */
+
+        .login-security {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 26px;
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .login-security span {
+            color: #16a34a;
+        }
+
+        .login-bottom-text {
+            margin-top: 55px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f5;
+            color: #a0aaba;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .login-visual {
+                padding: 30px;
+            }
+
+            .login-form-section {
+                padding: 30px;
+            }
+
+            .login-visual-content h1 {
+                font-size: 38px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .login-screen {
+                grid-template-columns: 1fr;
+            }
+
+            .login-visual {
+                display: none;
+            }
+
+            .login-form-section {
+                padding: 25px;
+            }
+
+            .login-form-wrapper {
+                max-width: 430px;
+            }
+
+            .mobile-login-brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 55px;
+                color: #172033;
+                font-size: 11px;
+                letter-spacing: .5px;
+            }
+
+            .login-bottom-text {
+                margin-top: 40px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .login-form-section {
+                padding: 18px;
+            }
+
+            .login-heading h2 {
+                font-size: 27px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scan-line {
+                animation: none;
+            }
+        }
+    </style>
 </head>
 
-<body>
 
-    <div class="login-container">
+<body class="login-page">
 
-        <div class="login-box">
+    <main class="login-screen">
 
-            <h1>Face Attendance System</h1>
+        <!-- LEFT BRANDING PANEL -->
 
-            <h2>Admin Login</h2>
+        <section class="login-visual">
 
-            {% with messages = get_flashed_messages() %}
+            <a href="#" class="login-brand">
+
+                <span class="login-brand-icon">SA</span>
+
+                <span>
+                    <strong>SMART ATTENDANCE</strong>
+                    <small>FACE RECOGNITION SYSTEM</small>
+                </span>
+
+            </a>
+
+
+            <div class="login-visual-content">
+
+                <span class="visual-label">
+                    INTELLIGENT ATTENDANCE MANAGEMENT
+                </span>
+
+                <h1>
+                    Smarter way<br>
+                    to manage<br>
+                    <span>attendance.</span>
+                </h1>
+
+                <p>
+                    Experience intelligent student identification
+                    and automated attendance tracking with
+                    face recognition technology.
+                </p>
+
+
+                <div class="face-visual">
+
+                    <div class="face-circle">
+
+                        <div class="face-outline">◎</div>
+
+                        <span class="scan-line"></span>
+
+                    </div>
+
+                    <div class="scan-corner corner-one"></div>
+                    <div class="scan-corner corner-two"></div>
+                    <div class="scan-corner corner-three"></div>
+                    <div class="scan-corner corner-four"></div>
+
+                </div>
+
+
+                <div class="visual-features">
+
+                    <div>
+                        <span class="feature-check">✓</span>
+                        Face Recognition
+                    </div>
+
+                    <div>
+                        <span class="feature-check">✓</span>
+                        Automated Attendance
+                    </div>
+
+                    <div>
+                        <span class="feature-check">✓</span>
+                        Centralized Management
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="login-visual-footer">
+                © 2026 Smart Attendance System
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT LOGIN PANEL -->
+
+        <section class="login-form-section">
+
+            <div class="login-form-wrapper">
+
+                <div class="mobile-login-brand">
+
+                    <span class="login-brand-icon">SA</span>
+
+                    <strong>SMART ATTENDANCE</strong>
+
+                </div>
+
+
+                <div class="login-heading">
+
+                    <span class="login-welcome">
+                        WELCOME BACK
+                    </span>
+
+                    <h2>Admin Login</h2>
+
+                    <p>
+                        Enter your credentials to access your dashboard.
+                    </p>
+
+                </div>
+
+
+                {% with messages = get_flashed_messages() %}
+
                 {% if messages %}
-                    {% for message in messages %}
-                        <p class="error-message">{{ message }}</p>
-                    {% endfor %}
+
+                {% for message in messages %}
+
+                <div class="login-alert">
+                    <span class="alert-icon">!</span>
+                    {{ message }}
+                </div>
+
+                {% endfor %}
+
                 {% endif %}
-            {% endwith %}
 
-            <form method="POST" action="{{ url_for('auth.login') }}">
+                {% endwith %}
 
-                <div class="form-group">
-                    <label>Username</label>
 
-                    <input
-                        type="text"
-                        name="username"
-                        placeholder="Enter username"
-                        required
-                        autocomplete="username"
-                    >
+                <form method="POST" action="{{ url_for('auth.login') }}">
+
+                    <div class="login-field">
+
+                        <label for="username">Username</label>
+
+                        <div class="login-input-wrapper">
+
+                            <span class="input-icon">♙</span>
+
+                            <input type="text" id="username" name="username" placeholder="Enter your username" required
+                                autocomplete="username" autofocus>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="login-field">
+
+                        <label for="password">Password</label>
+
+                        <div class="login-input-wrapper">
+
+                            <span class="input-icon">⌑</span>
+
+                            <input type="password" id="password" name="password" placeholder="Enter your password"
+                                required autocomplete="current-password">
+
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit" class="login-submit">
+
+                        Sign In
+
+                        <span>→</span>
+
+                    </button>
+
+                </form>
+
+
+                <div class="login-security">
+                    <span>✓</span>
+                    Secure administrator access
                 </div>
 
-                <div class="form-group">
-                    <label>Password</label>
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Enter password"
-                        required
-                        autocomplete="current-password"
-                    >
+                <div class="login-bottom-text">
+                    Smart Attendance Management System
                 </div>
 
-                <button type="submit">
-                    Login
-                </button>
+            </div>
 
-            </form>
+        </section>
 
-        </div>
-
-    </div>
+    </main>
 
 </body>
+
 </html>

@@ -1,130 +1,346 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Smart Attendance Dashboard</title>
+    <title>Dashboard | Smart Attendance</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
 
-<div class="dashboard-layout">
+    <div class="dashboard-layout">
 
-    <aside class="sidebar">
+        <aside class="sidebar">
 
-        <h2>Smart Attendance</h2>
+            <a href="/" class="brand">
+                <div class="brand-logo">SA</div>
+                <div>
+                    <strong>SMART ATTENDANCE</strong>
+                    <small>FACE RECOGNITION SYSTEM</small>
+                </div>
+            </a>
 
-        <nav>
-            <a href="/">Dashboard</a>
-            <a href="/students">Students</a>
-            <a href="/students/register">Register Student</a>
-            <a href="/attendance">Attendance Records</a>
-            <a href="/logout">Logout</a>
-        </nav>
+            <div class="sidebar-heading">MAIN MENU</div>
 
-    </aside>
+            <nav class="sidebar-nav">
 
+                <a href="/" class="nav-link active">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
 
-    <main class="main-content">
+                <a href="/students" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    Students
+                </a>
 
-        <header class="page-header">
-            <div>
-                <h1>Face Attendance Dashboard</h1>
-                <p>Real-time AI Attendance System</p>
-            </div>
-        </header>
+                <a href="/students/register" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Register Student
+                </a>
 
+                <a href="/attendance" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    Attendance Records
+                </a>
 
-        <section class="camera-panel card">
+            </nav>
 
-            <h2>Live Camera</h2>
+            <div class="sidebar-bottom">
 
-            <div class="camera-preview">
+                <div class="sidebar-help">
+                    <span class="help-symbol">?</span>
+                    <strong>Need assistance?</strong>
+                    <p>Manage your classroom attendance efficiently.</p>
+                </div>
 
-                <img
-                    id="camera-feed"
-                    src=""
-                    alt="Camera Preview"
-                    style="display:none;"
-                >
+                <a href="/logout" class="nav-link logout-link">
+                    <span class="nav-icon">↪</span>
+                    Logout
+                </a>
 
-                <div id="camera-placeholder">
-                    <p>Camera is currently stopped.</p>
+                <div class="sidebar-footer">
+                    Smart Attendance System
+                    <span>Version 1.0</span>
                 </div>
 
             </div>
 
-
-            <div class="camera-controls">
-
-                <button
-                    id="start-camera"
-                    class="btn btn-primary">
-                    Start Camera
-                </button>
-
-                <button
-                    id="stop-camera"
-                    class="btn btn-danger"
-                    disabled>
-                    Stop Camera
-                </button>
-
-            </div>
+        </aside>
 
 
-            <div class="camera-information">
+        <main class="main-content">
 
-                <p>
-                    <strong>Camera Status:</strong>
-                    <span id="camera-status">Stopped</span>
-                </p>
+            <header class="topbar">
 
-                <p>
-                    <strong>Recognition Result:</strong>
-                    <span id="attendance-result">
-                        Waiting for camera...
-                    </span>
-                </p>
+                <div>
+                    <span class="eyebrow">OVERVIEW</span>
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your attendance management system.</p>
+                </div>
 
-            </div>
+                <div class="topbar-right">
+                    <div class="admin-profile">
+                        <div class="admin-avatar">A</div>
+                        <div>
+                            <strong>Administrator</strong>
+                            <small>System Admin</small>
+                        </div>
+                    </div>
+                </div>
 
-        </section>
-
-
-        <section class="card">
-
-            <h2>Quick Actions</h2>
-
-            <div class="camera-controls">
-
-                <a href="/students/register" class="btn btn-primary">
-                    Register New Student
-                </a>
-
-                <a href="/students" class="btn btn-primary">
-                    View Students
-                </a>
-
-                <a href="/attendance" class="btn btn-primary">
-                    View Attendance
-                </a>
-
-            </div>
-
-        </section>
-
-    </main>
-
-</div>
+            </header>
 
 
-<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+            <section class="welcome-banner">
+
+                <div class="welcome-content">
+                    <span class="welcome-label">SMART ATTENDANCE SYSTEM</span>
+
+                    <h2>Intelligent attendance.<br>Smarter classrooms.</h2>
+
+                    <p>
+                        Automatically identify students and manage classroom
+                        attendance with face recognition technology.
+                    </p>
+
+                    <a href="/students/register" class="welcome-button">
+                        + Register New Student
+                    </a>
+                </div>
+
+                <div class="welcome-art">
+                    <div class="art-ring ring-one"></div>
+                    <div class="art-ring ring-two"></div>
+                    <div class="art-face">◎</div>
+                    <span>AI FACE SCANNING</span>
+                </div>
+
+            </section>
+
+
+            <section class="section-heading">
+
+                <div>
+                    <span class="eyebrow">REAL-TIME MONITORING</span>
+                    <h2>Live Attendance</h2>
+                    <p>Monitor students through your classroom webcam.</p>
+                </div>
+
+                <div class="live-badge">
+                    <span class="live-dot"></span>
+                    CAMERA MONITOR
+                </div>
+
+            </section>
+
+
+            <section class="camera-layout">
+
+                <div class="card camera-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Classroom Camera</h3>
+                            <p>Live face recognition preview</p>
+                        </div>
+
+                        <span class="camera-tag">WEBCAM</span>
+                    </div>
+
+
+                    <div class="camera-preview">
+
+                        <img id="camera-feed" src="" alt="Live Camera Preview" style="display:none;">
+
+                        <div id="camera-placeholder" class="camera-placeholder">
+
+                            <div class="placeholder-symbol">◎</div>
+
+                            <h3>Camera is currently stopped</h3>
+
+                            <p>
+                                Start the camera to begin face recognition.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="camera-controls">
+
+                        <button type="button" id="start-camera" class="btn btn-primary">
+
+                            <span>▶</span>
+                            Start Camera
+
+                        </button>
+
+                        <button type="button" id="stop-camera" class="btn btn-danger" disabled>
+
+                            <span>■</span>
+                            Stop Camera
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="camera-hint">
+                        <span>ⓘ</span>
+                        Keep one student in front of the camera at a time.
+                    </div>
+
+                </div>
+
+
+                <div class="right-column">
+
+                    <div class="card recognition-card">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Recognition Status</h3>
+                                <p>Live processing information</p>
+                            </div>
+
+                            <div class="recognition-icon">◎</div>
+                        </div>
+
+
+                        <div class="status-box">
+
+                            <span class="status-label">CAMERA STATUS</span>
+
+                            <div class="status-value">
+                                <span class="status-indicator"></span>
+                                <span id="camera-status">Stopped</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="status-box result-status">
+
+                            <span class="status-label">RECOGNITION RESULT</span>
+
+                            <p id="attendance-result">
+                                Waiting for camera...
+                            </p>
+
+                        </div>
+
+
+                        <div class="security-note">
+                            <span>✓</span>
+                            Face recognition system enabled
+                        </div>
+
+                    </div>
+
+
+                    <div class="card quick-actions-card">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Quick Actions</h3>
+                                <p>Frequently used operations</p>
+                            </div>
+                        </div>
+
+
+                        <a href="/students/register" class="quick-action">
+                            <span class="action-icon purple">＋</span>
+
+                            <span class="action-info">
+                                <strong>Register Student</strong>
+                                <small>Add a new student</small>
+                            </span>
+
+                            <span class="action-arrow">›</span>
+                        </a>
+
+
+                        <a href="/students" class="quick-action">
+                            <span class="action-icon blue">♙</span>
+
+                            <span class="action-info">
+                                <strong>View Students</strong>
+                                <small>Manage student profiles</small>
+                            </span>
+
+                            <span class="action-arrow">›</span>
+                        </a>
+
+
+                        <a href="/attendance" class="quick-action">
+                            <span class="action-icon green">▤</span>
+
+                            <span class="action-info">
+                                <strong>Attendance Records</strong>
+                                <small>View attendance history</small>
+                            </span>
+
+                            <span class="action-arrow">›</span>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="feature-grid">
+
+                <div class="feature-card">
+                    <span class="feature-icon purple">◎</span>
+                    <div>
+                        <strong>Face Recognition</strong>
+                        <p>Automated student identification</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <span class="feature-icon green">✓</span>
+                    <div>
+                        <strong>Attendance Tracking</strong>
+                        <p>Database-backed attendance records</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <span class="feature-icon blue">⌘</span>
+                    <div>
+                        <strong>Centralized Management</strong>
+                        <p>Manage students from one place</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <footer class="main-footer">
+                <span>© 2026 Smart Attendance System</span>
+                <span>Face Recognition Management System</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
 
 </body>
+
 </html>
