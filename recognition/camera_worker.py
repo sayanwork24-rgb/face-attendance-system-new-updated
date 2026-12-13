@@ -9,13 +9,10 @@ from services.attendance_pipeline import AttendancePipeline
 
 class CameraWorker:
 
-    # Preview encoding target
     PREVIEW_FPS = 20
-
-    # Recognition target
     PROCESSING_FPS = 5
-
-    JPEG_QUALITY = 75
+    JPEG_QUALITY = 65
+    PREVIEW_WIDTH = 640
 
     def __init__(self, camera_index=0):
 
@@ -25,6 +22,7 @@ class CameraWorker:
         self.pipeline = None
 
         self.capture_thread = None
+        self.preview_thread = None
         self.processing_thread = None
 
         self.running = False
@@ -39,12 +37,14 @@ class CameraWorker:
 
         self.latest_frame = None
         self.latest_jpeg = None
+
         self.latest_jpeg_seq = 0
         self.frame_seq = 0
 
         self.latest_result = {
             "status": "stopped",
-            "message": "Camera is not running."
+            "message": "Camera is not running.",
+            "display_text": "Camera is currently stopped."
         }
 
         self.overlay = {
@@ -63,20 +63,19 @@ class CameraWorker:
             if self.running:
                 return
 
-            self.pipeline = AttendancePipeline()
-
-            try:
-
-                self.camera = open_camera(self.camera_index)
-
-            except Exception:
-
-                self.pipeline = None
-                raise
-
             self.stop_event.clear()
             self.frame_ready_event.clear()
             self.new_frame_event.clear()
+
+            self.pipeline = AttendancePipeline()
+
+            try:
+                self.camera = open_camera(self.camera_index)
+
+            except Exception:
+                self.pipeline = None
+                self.camera = None
+                raise
 
             with self.frame_lock:
 
@@ -84,6 +83,19 @@ class CameraWorker:
                 self.latest_jpeg = None
                 self.latest_jpeg_seq = 0
                 self.frame_seq = 0
+
+            with self.result_lock:
+
+                self.latest_result = {
+                    "status": "running",
+                    "message": "Camera is running.",
+                    "display_text": "Waiting for student..."
+                }
+
+                self.overlay = {
+                    "face_locations": [],
+                    "display_text": ""
+                }
 
             self.running = True
 
@@ -93,57 +105,69 @@ class CameraWorker:
                 daemon=True
             )
 
+            self.preview_thread = threading.Thread(
+                target=self._preview_loop,
+                name="CameraPreview",
+                daemon=True
+            )
+
             self.processing_thread = threading.Thread(
                 target=self._processing_loop,
                 name="FaceProcessing",
                 daemon=True
             )
 
-            self.capture_thread.start()
-            self.processing_thread.start()
+            try:
 
-            # Wait for the first encoded webcam frame
+                self.capture_thread.start()
+                self.preview_thread.start()
+                self.processing_thread.start()
+
+            except Exception:
+
+                self.stop_event.set()
+                self.new_frame_event.set()
+
+                self.running = False
+
+                for thread in (
+                    self.capture_thread,
+                    self.preview_thread,
+                    self.processing_thread
+                ):
+                    if thread and thread.is_alive():
+                        thread.join(timeout=3)
+
+                if self.camera is not None:
+                    release_camera(self.camera)
+                    self.camera = None
+
+                self.pipeline = None
+
+                raise
 
             if not self.frame_ready_event.wait(timeout=5):
 
                 self.stop_event.set()
                 self.new_frame_event.set()
 
-                if self.capture_thread:
-                    self.capture_thread.join(timeout=3)
-
-                if self.processing_thread:
-                    self.processing_thread.join(timeout=3)
-
-                if (
-                    self.capture_thread
-                    and self.capture_thread.is_alive()
-                ) or (
+                for thread in (
+                    self.capture_thread,
+                    self.preview_thread,
                     self.processing_thread
-                    and self.processing_thread.is_alive()
                 ):
-
-                    raise RuntimeError(
-                        "Camera is still initializing. Please wait."
-                    )
-
-                self.capture_thread = None
-                self.processing_thread = None
-                self.pipeline = None
-                self.running = False
+                    if thread and thread.is_alive():
+                        thread.join(timeout=3)
 
                 raise RuntimeError(
                     "Webcam is not responding. Please check camera access."
                 )
 
     # =====================================
-    # CAMERA CAPTURE + PREVIEW ENCODING
+    # CAMERA CAPTURE THREAD
     # =====================================
 
     def _capture_loop(self):
-
-        encode_interval = 1.0 / self.PREVIEW_FPS
-        last_encode_time = 0.0
 
         try:
 
@@ -152,34 +176,70 @@ class CameraWorker:
                 success, frame = self.camera.read()
 
                 if not success:
-
                     time.sleep(0.01)
                     continue
 
-                current_time = time.monotonic()
+                with self.frame_lock:
 
-                # Publish the newest frame for recognition
+                    self.latest_frame = frame
+                    self.frame_seq += 1
+
+                self.new_frame_event.set()
+
+        except Exception as error:
+
+            with self.result_lock:
+
+                self.latest_result = {
+                    "status": "error",
+                    "message": str(error)
+                }
+
+            self.stop_event.set()
+
+        finally:
+
+            if self.camera is not None:
+                release_camera(self.camera)
+                self.camera = None
+
+            self.running = False
+            self.stop_event.set()
+            self.new_frame_event.set()
+
+    # =====================================
+    # PREVIEW ENCODING THREAD
+    # =====================================
+
+    def _preview_loop(self):
+
+        interval = 1.0 / self.PREVIEW_FPS
+        last_sequence = -1
+
+        try:
+
+            while not self.stop_event.is_set():
+
+                start_time = time.monotonic()
 
                 with self.frame_lock:
 
-                    self.latest_frame = frame.copy()
-                    self.frame_seq += 1
+                    if (
+                        self.latest_frame is None
+                        or self.frame_seq == last_sequence
+                    ):
+                        frame = None
+                        sequence = last_sequence
 
-                    self.new_frame_event.set()
+                    else:
+                        frame = self.latest_frame.copy()
+                        sequence = self.frame_seq
 
-                # Limit JPEG encoding to the preview target FPS
-
-                if (
-                    current_time - last_encode_time
-                    < encode_interval
-                    and self.latest_jpeg is not None
-                ):
-
+                if frame is None:
+                    self.stop_event.wait(0.005)
                     continue
 
-                last_encode_time = current_time
-
-                # Get the latest recognition overlay
+                last_sequence = sequence
 
                 with self.result_lock:
 
@@ -189,12 +249,33 @@ class CameraWorker:
 
                     label = self.overlay["display_text"]
 
-                display_frame = frame.copy()
+                height, width = frame.shape[:2]
+
+                scale = min(
+                    1.0,
+                    self.PREVIEW_WIDTH / width
+                )
+
+                if scale < 1.0:
+
+                    frame = cv2.resize(
+                        frame,
+                        (
+                            int(width * scale),
+                            int(height * scale)
+                        ),
+                        interpolation=cv2.INTER_AREA
+                    )
 
                 for top, right, bottom, left in locations:
 
+                    top = int(top * scale)
+                    right = int(right * scale)
+                    bottom = int(bottom * scale)
+                    left = int(left * scale)
+
                     cv2.rectangle(
-                        display_frame,
+                        frame,
                         (left, top),
                         (right, bottom),
                         (0, 255, 0),
@@ -204,20 +285,18 @@ class CameraWorker:
                     if label:
 
                         cv2.putText(
-                            display_frame,
+                            frame,
                             label,
                             (left, max(top - 10, 25)),
                             cv2.FONT_HERSHEY_SIMPLEX,
-                            0.6,
+                            0.5,
                             (0, 255, 0),
                             2
                         )
 
-                # Encode JPEG
-
                 success, buffer = cv2.imencode(
                     ".jpg",
-                    display_frame,
+                    frame,
                     [
                         cv2.IMWRITE_JPEG_QUALITY,
                         self.JPEG_QUALITY
@@ -233,6 +312,12 @@ class CameraWorker:
 
                     self.frame_ready_event.set()
 
+                elapsed = time.monotonic() - start_time
+                remaining = interval - elapsed
+
+                if remaining > 0:
+                    self.stop_event.wait(remaining)
+
         except Exception as error:
 
             with self.result_lock:
@@ -242,29 +327,18 @@ class CameraWorker:
                     "message": str(error)
                 }
 
-        finally:
-
-            if self.camera is not None:
-
-                release_camera(self.camera)
-                self.camera = None
-
-            self.running = False
             self.stop_event.set()
-            self.new_frame_event.set()
 
     # =====================================
-    # FACE RECOGNITION PROCESSING
+    # FACE RECOGNITION THREAD
     # =====================================
 
     def _processing_loop(self):
 
-        process_interval = 1.0 / self.PROCESSING_FPS
+        interval = 1.0 / self.PROCESSING_FPS
         last_process_time = 0.0
 
         while not self.stop_event.is_set():
-
-            # Wait for a genuinely new camera frame
 
             if not self.new_frame_event.wait(timeout=0.5):
                 continue
@@ -272,11 +346,9 @@ class CameraWorker:
             if self.stop_event.is_set():
                 break
 
-            # Limit recognition frequency
-
             remaining = (
-                process_interval
-                - (time.monotonic() - last_process_time)
+                interval -
+                (time.monotonic() - last_process_time)
             )
 
             if remaining > 0:
@@ -284,9 +356,6 @@ class CameraWorker:
 
             if self.stop_event.is_set():
                 break
-
-            # Take the newest available frame.
-            # Clear the event while holding the same lock used by capture.
 
             with self.frame_lock:
 
@@ -307,12 +376,8 @@ class CameraWorker:
 
                 result = self.pipeline.process_frame(frame)
 
-                processing_time = (
-                    time.perf_counter() - start_time
-                ) * 1000
-
                 result["processing_ms"] = round(
-                    processing_time,
+                    (time.perf_counter() - start_time) * 1000,
                     2
                 )
 
@@ -321,12 +386,9 @@ class CameraWorker:
                     self.latest_result = result
 
                     self.overlay = {
-
                         "face_locations": result.get(
-                            "face_locations",
-                            []
+                            "face_locations", []
                         ),
-
                         "display_text": result.get(
                             "display_text",
                             result.get("message", "")
@@ -351,11 +413,20 @@ class CameraWorker:
     def get_status(self):
 
         with self.result_lock:
+            result = self.latest_result.copy()
 
-            return self.latest_result.copy()
+        if self.running and result.get("status") == "stopped":
+
+            result = {
+                "status": "running",
+                "message": "Camera is running.",
+                "display_text": "Waiting for student..."
+            }
+
+        return result
 
     # =====================================
-    # MJPEG VIDEO STREAM
+    # VIDEO STREAM
     # =====================================
 
     def generate_frames(self):
@@ -368,8 +439,6 @@ class CameraWorker:
 
                 frame = self.latest_jpeg
                 sequence = self.latest_jpeg_seq
-
-            # Send only a new JPEG frame
 
             if frame is not None and sequence != last_sequence:
 
@@ -386,7 +455,6 @@ class CameraWorker:
                 )
 
             else:
-
                 time.sleep(0.005)
 
     # =====================================
@@ -397,31 +465,24 @@ class CameraWorker:
 
         with self.lifecycle_lock:
 
-            # Also clean up if capture thread already stopped
-
             self.stop_event.set()
             self.new_frame_event.set()
 
-            if self.capture_thread:
+            for thread in (
+                self.capture_thread,
+                self.preview_thread,
+                self.processing_thread
+            ):
 
-                self.capture_thread.join(timeout=3)
+                if thread and thread.is_alive():
+                    thread.join(timeout=3)
 
-            if self.processing_thread:
-
-                self.processing_thread.join(timeout=3)
-
-            threads_alive = (
-
-                (
-                    self.capture_thread
-                    and self.capture_thread.is_alive()
-                )
-
-                or
-
-                (
+            threads_alive = any(
+                thread and thread.is_alive()
+                for thread in (
+                    self.capture_thread,
+                    self.preview_thread,
                     self.processing_thread
-                    and self.processing_thread.is_alive()
                 )
             )
 
@@ -431,14 +492,12 @@ class CameraWorker:
                     "Camera is still stopping. Please wait before restarting."
                 )
 
-            # Release camera if capture thread did not release it
-
             if self.camera is not None:
-
                 release_camera(self.camera)
                 self.camera = None
 
             self.capture_thread = None
+            self.preview_thread = None
             self.processing_thread = None
 
             self.pipeline = None
@@ -454,7 +513,8 @@ class CameraWorker:
 
                 self.latest_result = {
                     "status": "stopped",
-                    "message": "Camera is not running."
+                    "message": "Camera is not running.",
+                    "display_text": "Camera is currently stopped."
                 }
 
                 self.overlay = {
